@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Apex Analytics{% endblock %} | Precision Sales Platform</title>
+
+    <!-- Core Assets -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Custom Plugins -->
+    <script src="{{ url_for('static', filename='js/search.js') }}" defer></script>
+</head>
+
+<body class="bg-slate-950 text-slate-50 antialiased overflow-x-hidden">
+    <!-- Global Feedback Layer -->
+    <div class="engine-loader" id="globalLoader">
+        <div class="engine-loader-bar"></div>
+    </div>
+
+    <!-- Page Transition Overlay -->
+    <div class="page-transition" id="pageTransition">
+        <div class="flex flex-col items-center gap-4">
+            <div class="w-12 h-12 border-2 border-teal-400/20 border-t-teal-400 rounded-full animate-spin"></div>
+            <p class="text-[10px] font-bold text-teal-400 uppercase tracking-widest animate-pulse">Initializing Engine
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal Notification Center -->
+    <div class="modal-backdrop" id="notificationBackdrop"></div>
+
+    <!-- Standard Notifications -->
+    <div class="toast-container" id="notificationToast">
+        <div class="apex-toast">
+            <div class="icon-box" id="toastIcon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <h4 class="text-xl font-black mb-2 tracking-tight" id="toastTitle">Intelligence Signal</h4>
+            <p class="text-sm text-slate-400 font-medium mb-6 leading-relaxed" id="toastMessage"></p>
+            <button onclick="dismissNotification()" class="btn-apex w-full justify-center">Acknowledge</button>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (Deep Purge) -->
+    <div class="toast-container" id="purgeModal">
+        <div class="apex-toast border-rose-500/20">
+            <div class="icon-box !bg-rose-500/10 !text-rose-400">
+                <i class="fas fa-trash-can"></i>
+            </div>
+            <h4 class="text-xl font-black mb-2 tracking-tight">Signal Purge</h4>
+            <p class="text-sm text-slate-400 font-medium mb-6 leading-relaxed">
+                You are about to permanently erase this sales index and all associated intelligence records. This action
+                cannot be reversed.
+            </p>
+            <div class="flex gap-3">
+                <button onclick="dismissPurge()"
+                    class="btn-apex flex-1 justify-center !bg-slate-800 shadow-none hover:bg-white/5">Cancel</button>
+                <form id="purgeForm" method="POST" class="flex-1">
+                    <button type="submit" class="btn-apex w-full justify-center !bg-rose-600 hover:!bg-rose-500">Confirm
+                        Erase</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Message Data Store (Hidden) -->
+    <div id="flash-store" class="hidden">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <span class="flash-data">{{ message }}</span>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="ambient-bg"></div>
+
+    <!-- Mobile Toggle & Overlay -->
+    <button class="mobile-toggle lg:hidden shadow-2xl" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    <div class="overlay" id="sidebarOverlay"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="apex-sidebar" id="sidebar">
+            <div class="mb-8 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-8 h-8 bg-gradient-to-br from-teal-400 to-sky-500 rounded-lg flex items-center justify-center shadow-lg">
+                        <i class="fas fa-chart-line text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-lg font-black uppercase tracking-tighter">
+                        Apex<span class="text-teal-400">Analytics</span>
+                    </h1>
+                </div>
+            </div>
+
+            <a href="/upload" class="btn-new-sync group">
+                <i class="fas fa-plus text-[10px] group-hover:rotate-90 transition-transform"></i>
+                <span>New Sheet Sync</span>
+            </a>
+
+            <nav class="flex-1 flex flex-col min-h-0">
+                <div class="mb-6">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 ml-2">Core Hub</p>
+                    <a href="/"
+                        class="nav-item {% if request.path == '/' and not request.args.get('dataset_id') %}active{% endif %}">
+                        <i class="fas fa-grid-2 w-4 text-center"></i>
+                        <span>Intelligence Home</span>
+                    </a>
+                </div>
+
+                <div class="flex-1 flex flex-col min-h-0">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 ml-2">Recent
+                        Inventories</p>
+                    <div class="flex-1 overflow-y-auto pr-2 space-y-1 custom-scrollbar">
+                        {% for ds in datasets %}
+                        <div
+                            class="group flex items-center justify-between p-1 hover:bg-white/5 rounded-xl transition-all mb-1 border border-transparent hover:border-white/5">
+                            <a href="/?dataset_id={{ ds.id }}"
+                                class="flex-1 min-w-0 py-2 px-3 text-xs font-bold {% if current_dataset and current_dataset.id == ds.id %}text-teal-400{% else %}text-slate-400{% endif %} hover:text-white truncate transition-colors">
+                                {{ ds.filename }}
+                            </a>
+                            <div class="flex items-center opacity-0 group-hover:opacity-100 transition-opacity pr-2">
+                                <button onclick="triggerPurge(this.getAttribute('data-id'))" data-id="{{ ds.id }}"
+                                    class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-400/10 transition-all">
+                                    <i class="fas fa-trash-can text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        {% if not datasets %}
+                        <div class="px-4 py-8 text-center bg-white/5 rounded-xl border border-dashed border-white/10">
+                            <i class="fas fa-database text-slate-600 mb-2"></i>
+                            <p class="text-[10px] text-slate-500 uppercase font-bold">No Data Indices</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-white/5 space-y-1">
+                    <a href="/documentation{% if current_dataset %}?dataset_id={{ current_dataset.id }}{% endif %}"
+                        class="nav-item {% if request.path == '/documentation' %}active{% endif %}">
+                        <i class="fas fa-book-open w-4 text-center"></i>
+                        <span>Documentation</span>
+                    </a>
+                    <a href="/settings{% if current_dataset %}?dataset_id={{ current_dataset.id }}{% endif %}"
+                        class="nav-item {% if request.path == '/settings' %}active{% endif %}">
+                        <i class="fas fa-gear w-4 text-center"></i>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="mt-8 flex items-center gap-3 px-2">
+                <div class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Engine Online</div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-content flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header
+                class="sticky top-0 z-40 px-8 py-4 border-b border-white/5 bg-slate-950/40 backdrop-blur-xl flex justify-between items-center">
+                <div class="relative w-full max-w-md group" id="search-container">
+                    <i
+                        class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-teal-400 transition-colors"></i>
+                    <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)"
+                        placeholder="Search sales indices..."
+                        class="w-full bg-white/5 border border-white/10 rounded-2xl py-2 pl-12 pr-4 text-sm focus:outline-none focus:border-teal-400/50 focus:ring-4 focus:ring-teal-400/5 transition-all outline-none">
+
+                    <div id="search-results"
+                        class="absolute top-full left-0 w-full mt-3 glass-pane opacity-0 invisible translate-y-2 transition-all duration-300 z-50 p-2">
+                        <div id="search-results-content"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 ml-4">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-[9px] font-bold text-slate-500 uppercase">Engine Status</div>
+                        <div class="text-[11px] font-bold text-teal-400 flex items-center justify-end gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+                            Live
+                        </div>
+                    </div>
+                    <div class="h-8 w-px bg-white/10 hidden sm:block"></div>
+                    <div
+                        class="h-8 w-8 rounded-full bg-slate-900 border border-white/10 flex items-center justify-center">
+                        <i class="fas fa-user-circle text-lg text-slate-600"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page View -->
+            <main class="flex-1 p-content">
+                <div class="h-full">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+
+            <footer class="px-8 py-4 text-center border-t border-white/5 text-[10px] text-slate-600 font-medium">
+                © 2024 APEX ANALYTICS CORE · BUILT BY ANTIGRAVITY ENGINE
+            </footer>
+        </div>
+    </div>
+
+    <!-- Global Logic -->
+    <script>
+        // Global State
+        window.currentDatasetId = '{{ current_dataset.id if current_dataset else "" }}';
+        window.currentCurrency = localStorage.getItem('apex_currency') || 'USD';
+
+        // Currency Mapping
+        const CURRENCY_MAP = {
+            'USD': { symbol: '$', rate: 1, name: 'US Dollar' },
+            'PKR': { symbol: 'Rs', rate: 280, name: 'Pakistani Rupee' },
+            'INR': { symbol: '₹', rate: 83, name: 'Indian Rupee' },
+            'EUR': { symbol: '€', rate: 0.92, name: 'Euro' }
+        };
+
+        window.formatPrice = (value) => {
+            const config = CURRENCY_MAP[window.currentCurrency] || CURRENCY_MAP['USD'];
+            const converted = value * config.rate;
+
+            if (converted >= 1000000) {
+                return `${config.symbol}${(converted / 1000000).toFixed(2)}M`;
+            } else if (converted >= 1000) {
+                return `${config.symbol}${(converted / 1000).toFixed(1)}K`;
+            } else {
+                return `${config.symbol}${converted.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+            }
+        };
+
+        window.setCurrency = (cc) => {
+            if (CURRENCY_MAP[cc]) {
+                localStorage.setItem('apex_currency', cc);
+                window.location.reload();
+            }
+        };
+
+        // Page Transition
+        window.addEventListener('load', () => {
+            const pt = document.getElementById('pageTransition');
+            setTimeout(() => {
+                if (pt) pt.classList.add('fade-out');
+            }, 600);
+
+            // Backup safety: ensure content is visible within 2.5s regardless of asset load
+            setTimeout(() => {
+                if (pt && !pt.classList.contains('fade-out')) pt.classList.add('fade-out');
+            }, 2500);
+
+            // Auto-format prices
+            document.querySelectorAll('[data-price]').forEach(el => {
+                const val = parseFloat(el.getAttribute('data-price'));
+                if (!isNaN(val)) el.innerText = window.formatPrice(val);
+            });
+
+            // Auto-apply dynamic widths
+            document.querySelectorAll('[data-confidence]').forEach(el => {
+                const val = el.getAttribute('data-confidence');
+                el.style.width = val + '%';
+            });
+        });
+
+        // Show Transition on Navigation (Excluding Downloads)
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (link) {
+                const href = link.getAttribute('href');
+                const isDownload = link.hasAttribute('download') ||
+                    (href && (href.includes('download') || href.includes('export')));
+
+                if (href && !href.startsWith('#') && !href.startsWith('javascript:') && !link.target && !isDownload) {
+                    const pt = document.getElementById('pageTransition');
+                    if (pt) pt.classList.remove('fade-out');
+
+                    // Safety timeout: if page doesn't load in 10s, fade out anyway
+                    setTimeout(() => {
+                        if (pt && !pt.classList.contains('fade-out')) pt.classList.add('fade-out');
+                    }, 10000);
+                }
+            }
+        });
+
+        // Sidebar Context
+        const toggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleSidebar = () => {
+            sidebar?.classList.toggle('active');
+            overlay?.classList.toggle('active');
+        };
+        toggle?.addEventListener('click', toggleSidebar);
+        overlay?.addEventListener('click', toggleSidebar);
+
+        // Flash Message & Notification System
+        function showNotification(message, title = 'Intelligence Signal', type = 'info') {
+            const backdrop = document.getElementById('notificationBackdrop');
+            const toast = document.getElementById('notificationToast');
+            const msgEl = document.getElementById('toastMessage');
+            const titEl = document.getElementById('toastTitle');
+            const iconEl = document.getElementById('toastIcon');
+
+            if (!backdrop || !toast) return;
+
+            titEl.innerText = title;
+            msgEl.innerText = message;
+
+            const icons = {
+                'info': '<i class="fas fa-info-circle"></i>',
+                'success': '<i class="fas fa-check-circle text-teal-400"></i>',
+                'error': '<i class="fas fa-exclamation-triangle text-rose-400"></i>'
+            };
+            iconEl.innerHTML = icons[type] || icons['info'];
+
+            backdrop.classList.add('active');
+            toast.classList.add('active');
+        }
+
+        function dismissNotification() {
+            document.getElementById('notificationBackdrop')?.classList.remove('active');
+            document.getElementById('notificationToast')?.classList.remove('active');
+        }
+
+        function triggerPurge(id) {
+            const backdrop = document.getElementById('notificationBackdrop');
+            const modal = document.getElementById('purgeModal');
+            const form = document.getElementById('purgeForm');
+
+            if (!backdrop || !modal || !form) return;
+
+            form.action = '/dataset/delete/' + id;
+            form.onsubmit = () => window.setEngineLoading(true);
+            backdrop.classList.add('active');
+            modal.classList.add('active');
+        }
+
+        function dismissPurge() {
+            document.getElementById('notificationBackdrop')?.classList.remove('active');
+            document.getElementById('purgeModal')?.classList.remove('active');
+        }
+
+        // Catch Flash Messages from Store
+        window.addEventListener('load', () => {
+            const dataItems = document.querySelectorAll('.flash-data');
+            dataItems.forEach(item => {
+                showNotification(item.innerText, "System Report", "info");
+            });
+        });
+
+        // Engine Loader Control
+        window.setEngineLoading = (isLoading) => {
+            const loader = document.getElementById('globalLoader');
+            if (loader) loader.style.display = isLoading ? 'block' : 'none';
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

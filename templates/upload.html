@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Signal Ingestion{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4 h-full flex flex-col justify-center">
+    <div class="text-center mb-12 animate-up">
+        <h2 class="text-4xl font-extrabold tracking-tighter mb-4">Signal Ingestion Portal</h2>
+        <p class="text-slate-400 font-medium">Upload your enterprise sales indices to generate a new intelligence
+            dashboard.</p>
+    </div>
+
+    <div class="glass-pane p-8 lg:p-12 mb-12 animate-up" style="animation-delay: 0.1s">
+        <form action="/upload" method="POST" enctype="multipart/form-data" id="upload-form">
+            <div class="relative group cursor-pointer border-2 border-dashed border-white/10 rounded-[2rem] p-12 lg:p-20 text-center hover:border-teal-400/30 hover:bg-teal-400/5 transition-all duration-500"
+                onclick="document.getElementById('file-input').click()">
+
+                <input type="file" name="file" id="file-input" class="hidden" accept=".csv, .xlsx, .xls"
+                    onchange="updateFileName(this)">
+
+                <div
+                    class="w-20 h-20 bg-teal-400/10 rounded-[1.8rem] flex items-center justify-center mx-auto mb-8 border border-teal-400/20 shadow-inner group-hover:scale-110 transition-transform">
+                    <i class="fas fa-cloud-arrow-up text-3xl text-teal-400"></i>
+                </div>
+
+                <h4 id="file-label" class="text-xl font-bold mb-3 text-slate-200">Drop Intelligence Index</h4>
+                <p class="text-sm text-slate-500 font-medium">Select a CSV or Excel file to synchronize</p>
+
+                <div
+                    class="mt-8 flex justify-center gap-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
+                    <span>XLSX</span>
+                    <span class="w-1 h-1 bg-slate-800 rounded-full my-auto"></span>
+                    <span>CSV</span>
+                    <span class="w-1 h-1 bg-slate-800 rounded-full my-auto"></span>
+                    <span>MAX 50MB</span>
+                </div>
+            </div>
+
+            <button type="submit" id="submit-btn" disabled
+                class="btn-apex w-full justify-center mt-10 py-5 text-lg group opacity-50 cursor-not-allowed">
+                <span>Start Ingestion Engine</span>
+                <i class="fas fa-bolt group-hover:animate-pulse"></i>
+            </button>
+        </form>
+        <div class="mt-6 text-center">
+            <a href="/download/sample"
+                class="text-[10px] font-bold text-slate-500 hover:text-teal-400 transition-colors uppercase tracking-widest flex items-center justify-center gap-2">
+                <i class="fas fa-download"></i>
+                Download Reference Index Template (.CSV)
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-up" style="animation-delay: 0.2s">
+        <div class="glass-pane p-4 flex items-center gap-4">
+            <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-400"><i
+                    class="fas fa-calendar-check text-xs"></i></div>
+            <div class="text-[11px] font-bold text-slate-400">Date Index</div>
+        </div>
+        <div class="glass-pane p-4 flex items-center gap-4">
+            <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-400"><i
+                    class="fas fa-tag text-xs"></i></div>
+            <div class="text-[11px] font-bold text-slate-400">Product Label</div>
+        </div>
+        <div class="glass-pane p-4 flex items-center gap-4">
+            <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-400"><i
+                    class="fas fa-arrow-up-1-9 text-xs"></i></div>
+            <div class="text-[11px] font-bold text-slate-400">Quantity Metric</div>
+        </div>
+        <div class="glass-pane p-4 flex items-center gap-4">
+            <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-400"><i
+                    class="fas fa-euro-sign text-xs"></i></div>
+            <div class="text-[11px] font-bold text-slate-400">Revenue Index</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input) {
+        const label = document.getElementById('file-label');
+        const submit = document.getElementById('submit-btn');
+        if (input.files.length > 0) {
+            label.innerText = input.files[0].name;
+            label.classList.add('text-teal-400');
+            submit.disabled = false;
+            submit.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+    }
+
+    document.getElementById('upload-form').addEventListener('submit', () => {
+        window.setEngineLoading(true);
+    });
+</script>
+{% endblock %}

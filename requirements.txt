@@ -1,0 +1,12 @@
+flask
+pandas
+openpyxl
+scikit-learn
+flask-sqlalchemy
+prophet
+matplotlib
+numpy
+plotly
+psycopg2-binary
+python-dotenv
+gunicorn

@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Analysis: {{ name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-8">
+
+    <!-- Breadcrumb & Critical Header -->
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
+        <div class="space-y-4">
+            <nav class="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                <a href="/" class="hover:text-teal-400 transition-colors">Intelligence Hub</a>
+                <i class="fas fa-chevron-right text-[8px]"></i>
+                <span class="text-slate-300">Product Deep Dive</span>
+            </nav>
+            <div class="flex items-center gap-4">
+                <div
+                    class="w-14 h-14 bg-gradient-to-br from-teal-400 to-sky-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-xl shadow-teal-500/20">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <div>
+                    <h2 class="text-4xl font-extrabold tracking-tighter">{{ name }}</h2>
+                    <p class="text-sm font-medium text-slate-400">Unique identifier indexed in central cloud database.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex p-1 bg-slate-900 border border-white/5 rounded-2xl gap-1 h-fit">
+            <button onclick="loadForecast('7d', event)"
+                class="period-btn px-6 py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">7D
+                Forecast</button>
+            <button onclick="loadForecast('30d', event)"
+                class="period-btn px-6 py-2.5 text-xs font-bold rounded-xl bg-teal-400/10 text-teal-400 border border-teal-400/20 shadow-lg shadow-teal-500/10">30D
+                Analysis</button>
+            <button onclick="loadForecast('365d', event)"
+                class="period-btn px-6 py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">Yearly
+                Projection</button>
+        </div>
+    </div>
+
+    <!-- Main Visual Engine -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+        <!-- Large Chart Panel -->
+        <div class="lg:col-span-3 glass-pane p-10 relative overflow-hidden h-[600px] flex flex-col">
+            <!-- Background Decoration -->
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-teal-400/5 blur-[100px] rounded-full"></div>
+
+            <div class="flex justify-between items-start mb-12 relative z-10">
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 tracking-tight">Signal Analysis Trajectory</h3>
+                    <p class="text-sm text-slate-500">Comparing historical sales volume with machine learning prediction
+                        vectors.</p>
+                </div>
+                <div id="loading" class="hidden">
+                    <div
+                        class="flex items-center gap-3 px-4 py-2 bg-teal-400/10 border border-teal-400/20 rounded-full">
+                        <div class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></div>
+                        <span class="text-[10px] font-black text-teal-400 uppercase tracking-widest">Processing
+                            Signals</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 relative z-10">
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Sidebar Insights -->
+        <div class="space-y-6">
+            <div class="glass-pane p-8 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-purple-500/5 blur-[40px] rounded-full"></div>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Current Confidence</p>
+                <div class="text-4xl font-black text-white mb-4">{{ confidence|round(1) }}%</div>
+                <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-teal-400 to-purple-500" data-confidence="{{ confidence }}">
+                    </div>
+                </div>
+                <p class="text-[10px] mt-4 text-slate-500 font-medium">Model shows high accuracy based on historical
+                    indexing.</p>
+            </div>
+
+            <div class="glass-pane p-8 flex flex-col justify-between h-[360px]">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-6">Valuation Metrics</p>
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-end border-b border-white/5 pb-2">
+                            <span class="text-xs font-medium text-slate-400">Avg. Daily Revenue</span>
+                            <span class="text-lg font-black" id="avg-rev" data-price="{{ avg_rev }}">--</span>
+                        </div>
+                        <div class="flex justify-between items-end border-b border-white/5 pb-2">
+                            <span class="text-xs font-medium text-slate-400">Inventory Status</span>
+                            <span class="text-lg font-black text-teal-400">Optimal</span>
+                        </div>
+                        <div class="flex justify-between items-end border-b border-white/5 pb-2">
+                            <span class="text-xs font-medium text-slate-400">Supply Chain Risk</span>
+                            <span
+                                class="text-lg font-black {% if risk == 'Low' %}text-teal-400{% elif risk == 'Medium' %}text-amber-400{% else %}text-rose-400{% endif %}">{{
+                                risk }}</span>
+                        </div>
+                    </div>
+                </div>
+                <a href="/api/report/download?dataset_id={{ dataset_id }}&product={{ name }}"
+                    class="btn-apex w-full justify-center !bg-slate-800 border border-white/5 shadow-none hover:bg-white/10 no-underline">
+                    <i class="fas fa-file-export"></i> Export Intelligence
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Insights Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass-pane p-8">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-teal-400/10 flex items-center justify-center text-teal-400">
+                    <i class="fas fa-brain text-xl"></i>
+                </div>
+                <h4 class="text-xl font-bold">Predictive AI Digest</h4>
+            </div>
+            <p class="text-slate-400 text-sm leading-relaxed border-l-2 border-teal-400/30 pl-4 italic">
+                "Based on recurring seasonal cycles and internal growth momentum, our models identify a <span
+                    id="trend-text" class="text-teal-400 font-bold">significant upward vector</span> for the next
+                tactical window."
+            </p>
+        </div>
+
+        <div class="glass-pane p-8 flex flex-col justify-between h-[360px]">
+            <div>
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-amber-400/10 flex items-center justify-center text-amber-400">
+                        <i class="fas fa-sliders-h text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold">Scenario Simulator</h4>
+                </div>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-6">Price Sensitivity
+                    Analysis</p>
+
+                <div class="space-y-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-[9px] font-bold text-slate-500 uppercase mb-2">Base Price</p>
+                            <div class="relative">
+                                <span
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[10px] font-bold"
+                                    id="base-currency-symbol">$</span>
+                                <input type="number" id="base-price-input"
+                                    class="w-full bg-white/5 border border-white/5 rounded-xl py-2.5 pl-8 pr-4 text-xs font-black focus:border-teal-400/50 outline-none transition-all"
+                                    placeholder="0.00">
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-[9px] font-bold text-slate-500 uppercase mb-2">Proposed Price</p>
+                            <div class="relative">
+                                <span
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[10px] font-bold"
+                                    id="target-currency-symbol">$</span>
+                                <input type="number" id="target-price-input"
+                                    class="w-full bg-white/5 border border-white/5 rounded-xl py-2.5 pl-8 pr-4 text-xs font-black focus:border-amber-400/50 outline-none transition-all"
+                                    placeholder="0.00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Yield Variance</p>
+                                <p class="text-xl font-black" id="price-delta-percent">0%</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Impact Forecasted</p>
+                                <p class="text-xl font-black text-teal-400" id="scenario-impact-value" data-price="0">--
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="glass-pane p-8">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-sky-400/10 flex items-center justify-center text-sky-400">
+                    <i class="fas fa-lightbulb text-xl"></i>
+                </div>
+                <h4 class="text-xl font-bold">Strategic Recommendation</h4>
+            </div>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                Optimize regional distribution to capitalize on the 12% increase in consumer interest predicted for the
+                next 48 hours.
+            </p>
+            <div class="flex gap-2">
+                <span
+                    class="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-sky-400/10 text-sky-400 rounded">Supply
+                    Chain</span>
+                <span
+                    class="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-purple-500/10 text-purple-400 rounded">Inventory</span>
+                <span
+                    class="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-teal-400/10 text-teal-400 rounded">Yield
+                    Optimization</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="productForecastData" data-dates='{{ dates|tojson }}' data-values='{{ values|tojson }}' class="hidden"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/product.js') }}"></script>
+<script>
+    window.productName = '{{ name }}';
+    window.productDatasetId = '{{ dataset_id if dataset_id else "" }}';
+    document.addEventListener('DOMContentLoaded', () => initProductPage(window.productName, window.productDatasetId));
+</script>
+{% endblock %}

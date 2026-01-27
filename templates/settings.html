@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Engine Settings{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4">
+    <div class="mb-12 animate-up">
+        <h2 class="text-4xl font-extrabold tracking-tighter mb-4">Core Engine Settings</h2>
+        <p class="text-slate-400 font-medium">Configure global analysis parameters and AI model behavior.</p>
+    </div>
+
+    <div class="space-y-6">
+        <!-- Currency Localization -->
+        <div class="glass-pane p-8 animate-up" style="animation-delay: 0.05s">
+            <h4 class="text-lg font-bold mb-6 flex items-center gap-3">
+                <i class="fas fa-coins text-amber-400"></i>
+                Regional Intelligence (Currency)
+            </h4>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="currency-selectors">
+                <button onclick="window.setCurrency('USD')"
+                    class="p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-teal-400/50 hover:bg-teal-400/5 transition-all text-center group">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase mb-1 group-hover:text-teal-400">USD</div>
+                    <div class="text-xl font-black">$</div>
+                </button>
+                <button onclick="window.setCurrency('PKR')"
+                    class="p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-emerald-400/50 hover:bg-emerald-400/5 transition-all text-center group">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase mb-1 group-hover:text-emerald-400">PKR
+                    </div>
+                    <div class="text-xl font-black">Rs</div>
+                </button>
+                <button onclick="window.setCurrency('INR')"
+                    class="p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-sky-400/50 hover:bg-sky-400/5 transition-all text-center group">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase mb-1 group-hover:text-sky-400">INR</div>
+                    <div class="text-xl font-black">₹</div>
+                </button>
+                <button onclick="window.setCurrency('EUR')"
+                    class="p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-purple-400/50 hover:bg-purple-400/5 transition-all text-center group">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase mb-1 group-hover:text-purple-400">EUR
+                    </div>
+                    <div class="text-xl font-black">€</div>
+                </button>
+            </div>
+        </div>
+        <!-- AI Thresholds -->
+        <div class="glass-pane p-8 animate-up" style="animation-delay: 0.1s">
+            <h4 class="text-lg font-bold mb-6 flex items-center gap-3">
+                <i class="fas fa-brain text-teal-400"></i>
+                AI Predictive Thresholds
+            </h4>
+            <div class="space-y-8">
+                <div>
+                    <div class="flex justify-between mb-4">
+                        <span class="text-sm font-bold text-slate-300">Minimum Confidence Level</span>
+                        <span class="text-sm font-black text-teal-400">85%</span>
+                    </div>
+                    <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-teal-400 w-[85%]"></div>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-2 uppercase font-bold tracking-widest">Model will skip
+                        predictions with lower signal quality.</p>
+                </div>
+
+                <div>
+                    <div class="flex justify-between mb-4">
+                        <span class="text-sm font-bold text-slate-300">Anomaly Detection Sensitivity</span>
+                        <span class="text-sm font-black text-sky-400">High</span>
+                    </div>
+                    <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-sky-400 w-[70%]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Retention -->
+        <div class="glass-pane p-8 animate-up" style="animation-delay: 0.2s">
+            <h4 class="text-lg font-bold mb-6 flex items-center gap-3">
+                <i class="fas fa-database text-purple-400"></i>
+                Data Persistence & Security
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase mb-2">Auto-Purge Cycles</p>
+                    <p class="text-sm font-bold">90 Days (Active)</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase mb-2">Encryption Standard</p>
+                    <p class="text-sm font-bold">AES-256 GCM</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toggles -->
+        <div class="glass-pane p-8 animate-up" style="animation-delay: 0.3s">
+            <h4 class="text-lg font-bold mb-6 flex items-center gap-3">
+                <i class="fas fa-bell text-amber-400"></i>
+                System Alerts
+            </h4>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center p-3 hover:bg-white/5 rounded-xl transition-all">
+                    <span class="text-sm font-medium">Critical Inventory Alerts</span>
+                    <div class="w-10 h-5 bg-teal-400 rounded-full relative">
+                        <div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center p-3 hover:bg-white/5 rounded-xl transition-all">
+                    <span class="text-sm font-medium">Prediction Accuracy Divergence</span>
+                    <div class="w-10 h-5 bg-teal-400 rounded-full relative">
+                        <div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const currentArr = ['USD', 'PKR', 'INR', 'EUR'];
+        const current = window.currentCurrency || 'USD';
+        const btns = document.querySelectorAll('#currency-selectors button');
+
+        currentArr.forEach((c, i) => {
+            if (c === current) {
+                btns[i].classList.add('ring-2', 'ring-teal-400', 'bg-teal-400/10');
+                btns[i].classList.remove('bg-white/5');
+            }
+        });
+    });
+</script>
+{% endblock %}

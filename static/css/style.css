@@ -1,0 +1,518 @@
+/* 
+   APEX ANALYTICS - CORE DESIGN SYSTEM 
+   Modern, Premium, High-Performance CSS
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+    /* Color Palette - Vibrant Deep Sea */
+    --bg-dark: #020617;
+    --bg-darker: #00020a;
+    --bg-card: rgba(15, 23, 42, 0.6);
+    --bg-card-hover: rgba(30, 41, 59, 0.8);
+
+    /* Accents */
+    --accent-primary: #00d4aa;
+    /* Neon Teal */
+    --accent-secondary: #0ea5e9;
+    /* Cyan Blue */
+    --accent-glow: rgba(0, 212, 170, 0.35);
+    --accent-purple: #8b5cf6;
+
+    /* Text */
+    --text-main: #f8fafc;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+
+    /* Effects */
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shine: rgba(255, 255, 255, 0.03);
+    --shadow-deep: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    --border-radius-lg: 24px;
+    --border-radius-md: 16px;
+
+    /* Transitions */
+    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 1. Global Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+/* Animated Ambient Background */
+.ambient-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(0, 212, 170, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(14, 165, 233, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+    animation: pulseBg 10s ease-in-out infinite alternate;
+}
+
+@keyframes pulseBg {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* 2. Glassmorphism Architecture */
+.glass-pane {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-deep);
+    transition: var(--transition-smooth);
+}
+
+.glass-pane:hover {
+    border-color: rgba(0, 212, 170, 0.3);
+    background: var(--bg-card-hover);
+    transform: translateY(-2px);
+}
+
+/* 3. Typography & Gradients */
+.gradient-text {
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+}
+
+/* 4. Sidebar System */
+.apex-sidebar {
+    width: 280px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--bg-darker);
+    border-right: 1px solid var(--glass-border);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 2000;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 1024px) {
+    .apex-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .apex-sidebar.active {
+        transform: translateX(0);
+    }
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    margin-left: 280px;
+    min-height: 100vh;
+}
+
+@media (max-width: 1024px) {
+    .main-content {
+        margin-left: 0;
+    }
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.25rem;
+    border-radius: 12px;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition-smooth);
+    gap: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: rgba(0, 212, 170, 0.1);
+    color: var(--accent-primary);
+}
+
+.nav-item.active {
+    border-right: 3px solid var(--accent-primary);
+    background: linear-gradient(90deg, rgba(0, 212, 170, 0.1) 0%, transparent 100%);
+}
+
+.history-item {
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.25rem;
+    text-decoration: none;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    transition: var(--transition-smooth);
+    border: 1px solid transparent;
+}
+
+.history-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+}
+
+.history-item.active {
+    background: rgba(0, 212, 170, 0.08);
+    color: var(--accent-primary);
+    border-color: rgba(0, 212, 170, 0.15);
+}
+
+/* 5. Components: Buttons */
+.btn-apex {
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+    color: var(--bg-dark);
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 10px 20px -10px var(--accent-glow);
+}
+
+.btn-apex:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 30px -10px var(--accent-glow);
+}
+
+/* 6. Dashboard Grid & Cards */
+.stat-card {
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-primary), transparent);
+    opacity: 0.3;
+}
+
+/* 7. Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* 8. Table Styling */
+.apex-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+.apex-table th {
+    padding: 1rem;
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+.apex-table tr td {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 1.25rem 1rem;
+    transition: var(--transition-smooth);
+}
+
+.apex-table tr:hover td {
+    background: rgba(0, 212, 170, 0.05);
+}
+
+.apex-table tr td:first-child {
+    border-radius: 12px 0 0 12px;
+}
+
+.apex-table tr td:last-child {
+    border-radius: 0 12px 12px 0;
+}
+
+/* 9. Scrollbar Customization */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--glass-border);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-primary);
+}
+
+/* Utility Classes */
+.p-content {
+    padding: 2rem;
+}
+
+.flex-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.gap-md {
+    gap: 1.5rem;
+}
+
+/* Mobile Toggle */
+.mobile-toggle {
+    display: none;
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    color: var(--bg-dark);
+    z-index: 3000;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(0, 212, 170, 0.4);
+    border: none;
+    cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+    .mobile-toggle {
+        display: flex;
+    }
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 1500;
+    display: none;
+}
+
+.overlay.active {
+    display: block;
+}
+
+@media (max-width: 640px) {
+    .p-content {
+        padding: 1rem;
+    }
+
+    header {
+        padding: 1rem !important;
+    }
+}
+
+.btn-new-sync {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px dashed var(--glass-border);
+    border-radius: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    transition: var(--transition-smooth);
+    background: transparent;
+    text-decoration: none;
+}
+
+.btn-new-sync:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    background: rgba(0, 212, 170, 0.05);
+}
+
+/* 9. Global Intelligence Feedback (Modals & Loaders) */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(2, 6, 23, 0.4);
+    backdrop-filter: blur(8px);
+    z-index: 9998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-backdrop.active {
+    display: flex;
+}
+
+.toast-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    width: 90%;
+    max-width: 420px;
+    display: none;
+}
+
+.toast-container.active {
+    display: block;
+    animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.apex-toast {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 2rem;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.apex-toast .icon-box {
+    width: 64px;
+    height: 64px;
+    background: var(--accent-primary-transparent);
+    border-radius: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    color: var(--accent-primary);
+    font-size: 1.5rem;
+}
+
+/* Global Engine Loader */
+.engine-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(0, 212, 170, 0.05);
+    z-index: 10000;
+    overflow: hidden;
+    display: none;
+}
+
+.engine-loader-bar {
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+    animation: loaderMove 1s infinite linear;
+}
+
+@keyframes loaderMove {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(300%);
+    }
+}
+
+@keyframes modalPop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Page Transition Overlay */
+.page-transition {
+    position: fixed;
+    inset: 0;
+    background: #020617;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.4s ease;
+}
+
+.page-transition.fade-out {
+    opacity: 0;
+    pointer-events: none;
+}

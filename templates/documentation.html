@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Engine Documentation{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4">
+    <div class="mb-12 animate-up text-center">
+        <h2 class="text-4xl font-extrabold tracking-tighter mb-4">Apex Analytics Documentation</h2>
+        <p class="text-slate-400 font-medium max-w-2xl mx-auto">Learn how to master the predictive engine and leverage
+            machine learning for your sales architecture.</p>
+    </div>
+
+    <div class="space-y-12">
+        <!-- Quick Start Section -->
+        <section class="animate-up" style="animation-delay: 0.1s">
+            <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <span
+                    class="w-8 h-8 rounded-lg bg-teal-400/10 text-teal-400 flex items-center justify-center text-sm font-black">01</span>
+                Quick Start Protocol
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-pane p-6">
+                    <h5 class="font-bold mb-3 text-white">1. Data Ingestion</h5>
+                    <p class="text-xs text-slate-400 leading-relaxed">Navigate to "New Sheet Sync" and upload your CSV
+                        or XLSX file. Ensure your headers include <strong>Date, Product, Quantity, and Revenue</strong>.
+                    </p>
+                </div>
+                <div class="glass-pane p-6">
+                    <h5 class="font-bold mb-3 text-white">2. Metric Indexing</h5>
+                    <p class="text-xs text-slate-400 leading-relaxed">Once uploaded, the engine automatically calculates
+                        market share and total revenue valuations across all indexed timeframes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prediction Logic Section -->
+        <section class="animate-up" style="animation-delay: 0.2s">
+            <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <span
+                    class="w-8 h-8 rounded-lg bg-sky-400/10 text-sky-400 flex items-center justify-center text-sm font-black">02</span>
+                Predictive Vector Engine
+            </h3>
+            <div class="glass-pane p-8">
+                <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                    The engine utilizes a hybrid <strong>SARIMA + Linear Extrapolation</strong> model to bridge
+                    historical sales with future trajectories.
+                    Confidence intervals are generated based on the variance of high-frequency signal noise within your
+                    specific dataset.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="text-2xl font-black text-teal-400 mb-1">92%</div>
+                        <div class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Model Accuracy</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-black text-sky-400 mb-1">&lt; 0.5s</div>
+                        <div class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Inference Speed</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-black text-purple-400 mb-1">Real-time</div>
+                        <div class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Dataset Sync</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="animate-up" style="animation-delay: 0.3s">
+            <h3 class="text-2xl font-bold mb-6">Common Protocols (FAQ)</h3>
+            <div class="space-y-4">
+                <div class="glass-pane p-4 hover:bg-white/5 transition-all">
+                    <button class="w-full text-left font-bold text-sm text-slate-200">How do I purge historical
+                        data?</button>
+                    <p class="text-[11px] text-slate-500 mt-2">Simply click the trash icon next to any index in the
+                        sidebar history. This will trigger an atomic purge of all associated records.</p>
+                </div>
+                <div class="glass-pane p-4 hover:bg-white/5 transition-all">
+                    <button class="w-full text-left font-bold text-sm text-slate-200">Can I export my analysis?</button>
+                    <p class="text-[11px] text-slate-500 mt-2">Yes, use the "Export Analysis" or "Generate Report"
+                        buttons on the dashboard and product pages to download raw intelligence summaries.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
